@@ -36,22 +36,11 @@
             user-select: none;
         }
 
-        /* Custom Scrollbar */
-        ::-webkit-scrollbar {
-            width: 6px;
-        }
-        ::-webkit-scrollbar-track {
-            background: var(--scrollbar-track);
-        }
-        ::-webkit-scrollbar-thumb {
-            background: var(--scrollbar-thumb);
-            border-radius: 3px;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-            background: #555;
-        }
+        ::-webkit-scrollbar { width: 5px; }
+        ::-webkit-scrollbar-track { background: var(--scrollbar-track); }
+        ::-webkit-scrollbar-thumb { background: var(--scrollbar-thumb); border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #555; }
 
-        /* Main Container */
         .app-container {
             display: flex;
             flex-direction: column;
@@ -62,7 +51,7 @@
             overflow: hidden;
         }
 
-        /* Header / Title Bar */
+        /* Header */
         .header {
             display: flex;
             align-items: center;
@@ -83,11 +72,7 @@
             gap: 6px;
         }
 
-        .header-title svg {
-            width: 14px;
-            height: 14px;
-            opacity: 0.7;
-        }
+        .header-title svg { width: 14px; height: 14px; opacity: 0.7; }
 
         .header-buttons {
             display: flex;
@@ -109,21 +94,9 @@
             transition: all 0.15s ease;
         }
 
-        .header-btn:hover {
-            background: var(--bg-tertiary);
-            color: var(--text-primary);
-        }
+        .header-btn:hover { background: var(--bg-tertiary); color: var(--text-primary); }
+        .header-btn svg { width: 14px; height: 14px; }
 
-        .header-btn.settings-btn:hover {
-            color: var(--accent-color);
-        }
-
-        .header-btn svg {
-            width: 14px;
-            height: 14px;
-        }
-
-        /* Status indicator */
         .status-indicator {
             display: flex;
             align-items: center;
@@ -140,82 +113,165 @@
             background: var(--success-color);
         }
 
-        .status-dot.click-through {
-            background: var(--accent-color);
+        .save-indicator {
+            font-size: 10px;
+            color: var(--success-color);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            margin-left: 6px;
         }
 
-        /* Tab Navigation */
-        .tabs {
+        .save-indicator.visible { opacity: 1; }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
             display: flex;
+            overflow: hidden;
+        }
+
+        /* Notes List Sidebar */
+        .notes-sidebar {
+            width: 160px;
             background: var(--bg-secondary);
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .sidebar-header {
+            padding: 10px;
             border-bottom: 1px solid var(--border-color);
-            padding: 0 8px;
-        }
-
-        .tab {
-            padding: 8px 16px;
-            font-size: 12px;
-            color: var(--text-secondary);
-            background: transparent;
-            border: none;
-            cursor: pointer;
-            border-bottom: 2px solid transparent;
-            transition: all 0.15s ease;
-        }
-
-        .tab:hover {
-            color: var(--text-primary);
-        }
-
-        .tab.active {
-            color: var(--accent-color);
-            border-bottom-color: var(--accent-color);
-        }
-
-        /* Content Area */
-        .content {
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-            overflow: hidden;
-        }
-
-        .view {
-            display: none;
-            flex: 1;
-            overflow: hidden;
-        }
-
-        .view.active {
-            display: flex;
-            flex-direction: column;
-        }
-
-        /* Notes View */
-        .notes-container {
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-            overflow: hidden;
-        }
-
-        .notes-toolbar {
             display: flex;
             align-items: center;
             justify-content: space-between;
-            padding: 8px 12px;
+        }
+
+        .sidebar-title {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .new-note-btn {
+            width: 22px;
+            height: 22px;
+            border: none;
+            background: var(--accent-color);
+            color: white;
+            cursor: pointer;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.15s ease;
+            font-size: 16px;
+            line-height: 1;
+        }
+
+        .new-note-btn:hover { background: var(--accent-hover); transform: scale(1.05); }
+
+        .notes-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: 6px;
+        }
+
+        .note-item {
+            padding: 10px;
+            margin-bottom: 4px;
+            background: transparent;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            border: 1px solid transparent;
+        }
+
+        .note-item:hover { background: var(--bg-tertiary); }
+
+        .note-item.active {
+            background: var(--bg-tertiary);
+            border-color: var(--accent-color);
+        }
+
+        .note-item-title {
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--text-primary);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            margin-bottom: 4px;
+        }
+
+        .note-item-date {
+            font-size: 10px;
+            color: var(--text-muted);
+        }
+
+        .note-item-actions {
+            display: none;
+            position: absolute;
+            right: 6px;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+
+        .note-item {
+            position: relative;
+        }
+
+        .note-item:hover .note-item-actions { display: flex; }
+
+        .delete-note-btn {
+            width: 18px;
+            height: 18px;
+            border: none;
+            background: var(--danger-color);
+            color: white;
+            cursor: pointer;
+            border-radius: 3px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            opacity: 0.8;
+        }
+
+        .delete-note-btn:hover { opacity: 1; }
+
+        .empty-state {
+            padding: 20px 10px;
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 11px;
+        }
+
+        /* Editor Area */
+        .editor-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .editor-toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 6px 10px;
             background: var(--bg-tertiary);
             border-bottom: 1px solid var(--border-color);
         }
 
-        .toolbar-group {
-            display: flex;
-            gap: 4px;
-        }
+        .toolbar-group { display: flex; gap: 4px; }
 
         .toolbar-btn {
             padding: 4px 8px;
-            font-size: 11px;
+            font-size: 10px;
             background: transparent;
             border: 1px solid var(--border-color);
             color: var(--text-secondary);
@@ -224,22 +280,14 @@
             transition: all 0.15s ease;
         }
 
-        .toolbar-btn:hover {
-            background: var(--bg-secondary);
-            color: var(--text-primary);
-        }
+        .toolbar-btn:hover { background: var(--bg-secondary); color: var(--text-primary); }
+        .toolbar-btn.active { background: var(--accent-color); border-color: var(--accent-color); color: white; }
 
-        .toolbar-btn.active {
-            background: var(--accent-color);
-            border-color: var(--accent-color);
-            color: white;
-        }
-
-        /* Editor / Preview */
         .editor-container {
             flex: 1;
             display: flex;
             overflow: hidden;
+            position: relative;
         }
 
         .editor {
@@ -256,9 +304,7 @@
             overflow-y: auto;
         }
 
-        .editor::placeholder {
-            color: var(--text-muted);
-        }
+        .editor::placeholder { color: var(--text-muted); }
 
         .preview {
             flex: 1;
@@ -267,80 +313,75 @@
             display: none;
         }
 
-        .preview.active {
-            display: block;
-        }
+        .preview.active { display: block; }
+        .editor.hidden { display: none; }
 
-        .editor.hidden {
-            display: none;
+        .no-note-selected {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-muted);
+            font-size: 12px;
         }
 
         /* Markdown Styles */
-        .preview h1 { font-size: 1.8em; margin: 0.5em 0; color: var(--text-primary); border-bottom: 1px solid var(--border-color); padding-bottom: 0.3em; }
-        .preview h2 { font-size: 1.5em; margin: 0.5em 0; color: var(--text-primary); border-bottom: 1px solid var(--border-color); padding-bottom: 0.2em; }
-        .preview h3 { font-size: 1.25em; margin: 0.5em 0; color: var(--text-primary); }
-        .preview h4, .preview h5, .preview h6 { font-size: 1em; margin: 0.5em 0; color: var(--text-secondary); }
-        .preview p { margin: 0.5em 0; line-height: 1.6; }
-        .preview ul, .preview ol { margin: 0.5em 0; padding-left: 1.5em; }
-        .preview li { margin: 0.25em 0; }
-        .preview code { 
-            background: var(--bg-tertiary); 
-            padding: 2px 6px; 
-            border-radius: 3px; 
-            font-family: 'Consolas', monospace;
-            font-size: 0.9em;
-        }
-        .preview pre { 
-            background: var(--bg-tertiary); 
-            padding: 12px; 
-            border-radius: 6px; 
-            overflow-x: auto;
-            margin: 0.5em 0;
-        }
-        .preview pre code { 
-            background: transparent; 
-            padding: 0; 
-        }
-        .preview blockquote { 
-            border-left: 3px solid var(--accent-color); 
-            padding-left: 12px; 
-            margin: 0.5em 0;
-            color: var(--text-secondary);
-        }
+        .preview h1 { font-size: 1.6em; margin: 0.4em 0; color: var(--text-primary); border-bottom: 1px solid var(--border-color); padding-bottom: 0.2em; }
+        .preview h2 { font-size: 1.3em; margin: 0.4em 0; color: var(--text-primary); }
+        .preview h3 { font-size: 1.1em; margin: 0.4em 0; color: var(--text-primary); }
+        .preview p { margin: 0.4em 0; line-height: 1.5; }
+        .preview ul, .preview ol { margin: 0.4em 0; padding-left: 1.5em; }
+        .preview li { margin: 0.2em 0; }
+        .preview code { background: var(--bg-tertiary); padding: 2px 5px; border-radius: 3px; font-family: 'Consolas', monospace; font-size: 0.9em; }
+        .preview pre { background: var(--bg-tertiary); padding: 10px; border-radius: 5px; overflow-x: auto; margin: 0.4em 0; }
+        .preview pre code { background: transparent; padding: 0; }
+        .preview blockquote { border-left: 3px solid var(--accent-color); padding-left: 10px; margin: 0.4em 0; color: var(--text-secondary); }
         .preview a { color: var(--accent-color); text-decoration: none; }
         .preview a:hover { text-decoration: underline; }
-        .preview table { border-collapse: collapse; width: 100%; margin: 0.5em 0; }
-        .preview th, .preview td { border: 1px solid var(--border-color); padding: 8px; text-align: left; }
-        .preview th { background: var(--bg-tertiary); }
-        .preview hr { border: none; border-top: 1px solid var(--border-color); margin: 1em 0; }
-        .preview img { max-width: 100%; border-radius: 4px; }
 
-        /* Settings View */
-        .settings-container {
-            flex: 1;
-            padding: 16px;
+        /* Settings Panel */
+        .settings-panel {
+            display: none;
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: var(--bg-primary);
+            z-index: 100;
             overflow-y: auto;
+            padding: 16px;
         }
 
-        .settings-section {
-            margin-bottom: 20px;
+        .settings-panel.active { display: block; }
+
+        .settings-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
         }
 
         .settings-title {
             font-size: 14px;
             font-weight: 600;
             color: var(--text-primary);
-            margin-bottom: 12px;
-            display: flex;
-            align-items: center;
-            gap: 8px;
         }
 
-        .settings-title svg {
-            width: 16px;
-            height: 16px;
-            color: var(--accent-color);
+        .close-settings-btn {
+            width: 24px;
+            height: 24px;
+            border: none;
+            background: var(--bg-tertiary);
+            color: var(--text-secondary);
+            cursor: pointer;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
         }
+
+        .close-settings-btn:hover { color: var(--text-primary); }
 
         .setting-row {
             display: flex;
@@ -350,27 +391,14 @@
             border-bottom: 1px solid var(--border-color);
         }
 
-        .setting-label {
-            font-size: 12px;
-            color: var(--text-secondary);
-        }
+        .setting-label { font-size: 12px; color: var(--text-secondary); }
+        .setting-value { font-size: 12px; color: var(--text-muted); margin-left: 8px; }
 
-        .setting-value {
-            font-size: 12px;
-            color: var(--text-muted);
-            margin-left: 8px;
-        }
+        .setting-control { display: flex; align-items: center; gap: 8px; }
 
-        .setting-control {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        /* Range Slider */
         input[type="range"] {
             -webkit-appearance: none;
-            width: 120px;
+            width: 100px;
             height: 4px;
             background: var(--bg-tertiary);
             border-radius: 2px;
@@ -379,80 +407,47 @@
 
         input[type="range"]::-webkit-slider-thumb {
             -webkit-appearance: none;
-            width: 14px;
-            height: 14px;
+            width: 12px;
+            height: 12px;
             background: var(--accent-color);
             border-radius: 50%;
             cursor: pointer;
-            transition: transform 0.15s ease;
         }
 
-        input[type="range"]::-webkit-slider-thumb:hover {
-            transform: scale(1.1);
-        }
-
-        /* Number Input */
         input[type="number"] {
-            width: 70px;
-            padding: 4px 8px;
+            width: 60px;
+            padding: 4px 6px;
             background: var(--bg-tertiary);
             border: 1px solid var(--border-color);
             border-radius: 4px;
             color: var(--text-primary);
-            font-size: 12px;
+            font-size: 11px;
             outline: none;
         }
 
-        input[type="number"]:focus {
-            border-color: var(--accent-color);
-        }
+        input[type="number"]:focus { border-color: var(--accent-color); }
 
-        /* Toggle Switch */
-        .toggle {
-            position: relative;
-            width: 40px;
-            height: 20px;
-            background: var(--bg-tertiary);
-            border-radius: 10px;
-            cursor: pointer;
-            transition: background 0.2s ease;
-        }
-
-        .toggle.active {
-            background: var(--accent-color);
-        }
-
-        .toggle::after {
-            content: '';
-            position: absolute;
-            top: 2px;
-            left: 2px;
-            width: 16px;
-            height: 16px;
-            background: white;
-            border-radius: 50%;
-            transition: transform 0.2s ease;
-        }
-
-        .toggle.active::after {
-            transform: translateX(20px);
-        }
-
-        /* Keybind Display */
         .keybind {
             display: inline-flex;
-            align-items: center;
-            gap: 4px;
-            padding: 4px 8px;
+            padding: 3px 6px;
             background: var(--bg-tertiary);
             border: 1px solid var(--border-color);
-            border-radius: 4px;
-            font-size: 11px;
+            border-radius: 3px;
+            font-size: 10px;
             font-family: 'Consolas', monospace;
             color: var(--text-secondary);
         }
 
-        /* Click-through indicator */
+        .settings-section-title {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--accent-color);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin: 16px 0 8px 0;
+        }
+
+        /* Click-through banner */
         .click-through-banner {
             display: none;
             padding: 4px 12px;
@@ -462,28 +457,13 @@
             text-align: center;
         }
 
-        .click-through-banner.visible {
-            display: block;
-        }
-
-        /* Save indicator */
-        .save-indicator {
-            font-size: 10px;
-            color: var(--success-color);
-            opacity: 0;
-            transition: opacity 0.3s ease;
-        }
-
-        .save-indicator.visible {
-            opacity: 1;
-        }
+        .click-through-banner.visible { display: block; }
     </style>
 </head>
 <body>
     <div class="app-container">
-        <!-- Click-through Banner -->
         <div class="click-through-banner" id="clickThroughBanner">
-            Click-through mode active (Alt+C to disable)
+            Click-through mode (Alt+C to disable)
         </div>
 
         <!-- Header -->
@@ -492,21 +472,18 @@
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
                     <polyline points="14,2 14,8 20,8"/>
-                    <line x1="16" y1="13" x2="8" y2="13"/>
-                    <line x1="16" y1="17" x2="8" y2="17"/>
-                    <polyline points="10,9 9,9 8,9"/>
                 </svg>
-                <span>Stealth Notes</span>
+                <span>Notes</span>
             </div>
-            
+
             <div class="status-indicator">
-                <div class="status-dot" id="statusDot"></div>
-                <span id="statusText">Protected</span>
+                <div class="status-dot"></div>
+                <span>Protected</span>
                 <span class="save-indicator" id="saveIndicator">Saved</span>
             </div>
 
             <div class="header-buttons">
-                <button class="header-btn settings-btn" id="settingsBtn" title="Settings">
+                <button class="header-btn" id="settingsBtn" title="Settings">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <circle cx="12" cy="12" r="3"/>
                         <path d="M12 1v2m0 18v2M4.22 4.22l1.42 1.42m12.72 12.72l1.42 1.42M1 12h2m18 0h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>
@@ -520,168 +497,108 @@
             </div>
         </div>
 
-        <!-- Tabs -->
-        <div class="tabs">
-            <button class="tab active" data-view="notes">Notes</button>
-            <button class="tab" data-view="settings">Settings</button>
-        </div>
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Notes Sidebar -->
+            <div class="notes-sidebar">
+                <div class="sidebar-header">
+                    <span class="sidebar-title">Notes</span>
+                    <button class="new-note-btn" id="newNoteBtn" title="New Note">+</button>
+                </div>
+                <div class="notes-list" id="notesList"></div>
+            </div>
 
-        <!-- Content -->
-        <div class="content">
-            <!-- Notes View -->
-            <div class="view active" id="notesView">
-                <div class="notes-container">
-                    <div class="notes-toolbar">
-                        <div class="toolbar-group">
-                            <button class="toolbar-btn active" id="editModeBtn">Edit</button>
-                            <button class="toolbar-btn" id="previewModeBtn">Preview</button>
-                        </div>
-                        <div class="toolbar-group">
-                            <button class="toolbar-btn" id="clearBtn">Clear</button>
-                        </div>
+            <!-- Editor Area -->
+            <div class="editor-area">
+                <div class="editor-toolbar" id="editorToolbar" style="display: none;">
+                    <div class="toolbar-group">
+                        <button class="toolbar-btn active" id="editModeBtn">Edit</button>
+                        <button class="toolbar-btn" id="previewModeBtn">Preview</button>
                     </div>
-                    <div class="editor-container">
-                        <textarea class="editor" id="editor" placeholder="Type your notes here... 
+                    <div class="toolbar-group">
+                        <button class="toolbar-btn" id="deleteCurrentBtn" title="Delete Note">Delete</button>
+                    </div>
+                </div>
+                <div class="editor-container">
+                    <div class="no-note-selected" id="noNoteSelected">
+                        Select a note or create a new one
+                    </div>
+                    <textarea class="editor" id="editor" style="display: none;" placeholder="Start typing...
 
 Supports Markdown:
-# Heading 1
-## Heading 2
-**bold** and *italic*
-- bullet points
-1. numbered lists
-`code` and ```code blocks```
-> blockquotes
-[links](url)"></textarea>
-                        <div class="preview" id="preview"></div>
-                    </div>
+# Heading
+**bold** *italic*
+- lists
+`code`"></textarea>
+                    <div class="preview" id="preview"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Settings Panel -->
+        <div class="settings-panel" id="settingsPanel">
+            <div class="settings-header">
+                <span class="settings-title">Settings</span>
+                <button class="close-settings-btn" id="closeSettingsBtn">
+                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="18" y1="6" x2="6" y2="18"/>
+                        <line x1="6" y1="6" x2="18" y2="18"/>
+                    </svg>
+                </button>
+            </div>
+
+            <div class="settings-section-title">Window</div>
+            <div class="setting-row">
+                <span class="setting-label">Width</span>
+                <div class="setting-control">
+                    <input type="number" id="widthInput" min="400" max="1200" step="50">
+                    <span class="setting-value">px</span>
+                </div>
+            </div>
+            <div class="setting-row">
+                <span class="setting-label">Height</span>
+                <div class="setting-control">
+                    <input type="number" id="heightInput" min="300" max="900" step="50">
+                    <span class="setting-value">px</span>
+                </div>
+            </div>
+            <div class="setting-row">
+                <span class="setting-label">Opacity</span>
+                <div class="setting-control">
+                    <input type="range" id="opacitySlider" min="0.4" max="1" step="0.05">
+                    <span class="setting-value" id="opacityValue">95%</span>
                 </div>
             </div>
 
-            <!-- Settings View -->
-            <div class="view" id="settingsView">
-                <div class="settings-container">
-                    <!-- Window Settings -->
-                    <div class="settings-section">
-                        <div class="settings-title">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
-                            </svg>
-                            Window
-                        </div>
-                        
-                        <div class="setting-row">
-                            <span class="setting-label">Width</span>
-                            <div class="setting-control">
-                                <input type="number" id="widthInput" min="300" max="1200" step="50">
-                                <span class="setting-value">px</span>
-                            </div>
-                        </div>
-                        
-                        <div class="setting-row">
-                            <span class="setting-label">Height</span>
-                            <div class="setting-control">
-                                <input type="number" id="heightInput" min="200" max="900" step="50">
-                                <span class="setting-value">px</span>
-                            </div>
-                        </div>
-                        
-                        <div class="setting-row">
-                            <span class="setting-label">Opacity</span>
-                            <div class="setting-control">
-                                <input type="range" id="opacitySlider" min="0.3" max="1" step="0.05">
-                                <span class="setting-value" id="opacityValue">95%</span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Stealth Settings -->
-                    <div class="settings-section">
-                        <div class="settings-title">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
-                            </svg>
-                            Stealth
-                        </div>
-                        
-                        <div class="setting-row">
-                            <span class="setting-label">Content Protection (Hide from screen capture)</span>
-                            <div class="toggle active" id="contentProtectionToggle"></div>
-                        </div>
-                    </div>
-
-                    <!-- Appearance Settings -->
-                    <div class="settings-section">
-                        <div class="settings-title">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <circle cx="12" cy="12" r="5"/>
-                                <line x1="12" y1="1" x2="12" y2="3"/>
-                                <line x1="12" y1="21" x2="12" y2="23"/>
-                                <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
-                                <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
-                                <line x1="1" y1="12" x2="3" y2="12"/>
-                                <line x1="21" y1="12" x2="23" y2="12"/>
-                                <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
-                                <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
-                            </svg>
-                            Appearance
-                        </div>
-                        
-                        <div class="setting-row">
-                            <span class="setting-label">Font Size</span>
-                            <div class="setting-control">
-                                <input type="range" id="fontSizeSlider" min="10" max="24" step="1">
-                                <span class="setting-value" id="fontSizeValue">14px</span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Keyboard Shortcuts -->
-                    <div class="settings-section">
-                        <div class="settings-title">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <rect x="2" y="4" width="20" height="16" rx="2" ry="2"/>
-                                <line x1="6" y1="8" x2="6" y2="8"/>
-                                <line x1="10" y1="8" x2="10" y2="8"/>
-                                <line x1="14" y1="8" x2="14" y2="8"/>
-                                <line x1="18" y1="8" x2="18" y2="8"/>
-                                <line x1="6" y1="12" x2="18" y2="12"/>
-                                <line x1="6" y1="16" x2="6" y2="16"/>
-                                <line x1="18" y1="16" x2="18" y2="16"/>
-                            </svg>
-                            Keyboard Shortcuts
-                        </div>
-                        
-                        <div class="setting-row">
-                            <span class="setting-label">Toggle Visibility</span>
-                            <span class="keybind">Alt + H</span>
-                        </div>
-                        
-                        <div class="setting-row">
-                            <span class="setting-label">Scroll Up</span>
-                            <span class="keybind">Alt + ↑</span>
-                        </div>
-                        
-                        <div class="setting-row">
-                            <span class="setting-label">Scroll Down</span>
-                            <span class="keybind">Alt + ↓</span>
-                        </div>
-                        
-                        <div class="setting-row">
-                            <span class="setting-label">Move Window</span>
-                            <span class="keybind">Alt + Shift + Arrow</span>
-                        </div>
-                        
-                        <div class="setting-row">
-                            <span class="setting-label">Click-Through Mode</span>
-                            <span class="keybind">Alt + C</span>
-                        </div>
-                        
-                        <div class="setting-row">
-                            <span class="setting-label">Emergency Hide</span>
-                            <span class="keybind">Alt + Escape</span>
-                        </div>
-                    </div>
+            <div class="settings-section-title">Appearance</div>
+            <div class="setting-row">
+                <span class="setting-label">Font Size</span>
+                <div class="setting-control">
+                    <input type="range" id="fontSizeSlider" min="11" max="20" step="1">
+                    <span class="setting-value" id="fontSizeValue">13px</span>
                 </div>
+            </div>
+
+            <div class="settings-section-title">Shortcuts</div>
+            <div class="setting-row">
+                <span class="setting-label">Toggle Visibility</span>
+                <span class="keybind">Alt + H</span>
+            </div>
+            <div class="setting-row">
+                <span class="setting-label">Scroll Up/Down</span>
+                <span class="keybind">Alt + Arrow</span>
+            </div>
+            <div class="setting-row">
+                <span class="setting-label">Move Window</span>
+                <span class="keybind">Alt + Shift + Arrow</span>
+            </div>
+            <div class="setting-row">
+                <span class="setting-label">Click-Through</span>
+                <span class="keybind">Alt + C</span>
+            </div>
+            <div class="setting-row">
+                <span class="setting-label">Emergency Hide</span>
+                <span class="keybind">Alt + Esc</span>
             </div>
         </div>
     </div>
@@ -691,16 +608,20 @@ Supports Markdown:
         const { ipcRenderer } = require('electron');
 
         // DOM Elements
+        const notesList = document.getElementById('notesList');
         const editor = document.getElementById('editor');
         const preview = document.getElementById('preview');
+        const noNoteSelected = document.getElementById('noNoteSelected');
+        const editorToolbar = document.getElementById('editorToolbar');
         const editModeBtn = document.getElementById('editModeBtn');
         const previewModeBtn = document.getElementById('previewModeBtn');
-        const clearBtn = document.getElementById('clearBtn');
+        const newNoteBtn = document.getElementById('newNoteBtn');
+        const deleteCurrentBtn = document.getElementById('deleteCurrentBtn');
         const settingsBtn = document.getElementById('settingsBtn');
+        const settingsPanel = document.getElementById('settingsPanel');
+        const closeSettingsBtn = document.getElementById('closeSettingsBtn');
         const minimizeBtn = document.getElementById('minimizeBtn');
         const saveIndicator = document.getElementById('saveIndicator');
-        const statusDot = document.getElementById('statusDot');
-        const statusText = document.getElementById('statusText');
         const clickThroughBanner = document.getElementById('clickThroughBanner');
 
         // Settings elements
@@ -710,106 +631,137 @@ Supports Markdown:
         const opacityValue = document.getElementById('opacityValue');
         const fontSizeSlider = document.getElementById('fontSizeSlider');
         const fontSizeValue = document.getElementById('fontSizeValue');
-        const contentProtectionToggle = document.getElementById('contentProtectionToggle');
-
-        // Tabs
-        const tabs = document.querySelectorAll('.tab');
-        const views = document.querySelectorAll('.view');
 
         // State
+        let notes = [];
+        let currentNoteId = null;
         let currentSettings = {};
         let saveTimeout = null;
         let isPreviewMode = false;
 
         // Initialize
         async function init() {
-            // Load saved notes
-            const notesResult = await ipcRenderer.invoke('get-notes');
-            if (notesResult.success && notesResult.data) {
-                editor.value = notesResult.data;
-                updatePreview();
-            }
-
-            // Load settings
             const settingsResult = await ipcRenderer.invoke('get-settings');
             if (settingsResult.success) {
                 currentSettings = settingsResult.data;
                 applySettings(currentSettings);
             }
+
+            await loadNotes();
         }
 
-        // Apply settings to UI
-        function applySettings(settings) {
-            widthInput.value = settings.width || 500;
-            heightInput.value = settings.height || 400;
-            opacitySlider.value = settings.opacity || 0.95;
-            opacityValue.textContent = Math.round((settings.opacity || 0.95) * 100) + '%';
-            fontSizeSlider.value = settings.fontSize || 14;
-            fontSizeValue.textContent = (settings.fontSize || 14) + 'px';
-            editor.style.fontSize = (settings.fontSize || 14) + 'px';
-            
-            if (settings.contentProtection !== false) {
-                contentProtectionToggle.classList.add('active');
-            } else {
-                contentProtectionToggle.classList.remove('active');
+        async function loadNotes() {
+            const result = await ipcRenderer.invoke('get-notes');
+            if (result.success) {
+                notes = result.data;
+                renderNotesList();
+
+                if (notes.length > 0 && !currentNoteId) {
+                    selectNote(notes[0].id);
+                }
             }
         }
 
-        // Tab switching
-        tabs.forEach(tab => {
-            tab.addEventListener('click', () => {
-                const viewId = tab.dataset.view;
-                
-                tabs.forEach(t => t.classList.remove('active'));
-                tab.classList.add('active');
-                
-                views.forEach(v => v.classList.remove('active'));
-                document.getElementById(viewId + 'View').classList.add('active');
+        function renderNotesList() {
+            if (notes.length === 0) {
+                notesList.innerHTML = '<div class="empty-state">No notes yet.<br>Click + to create one.</div>';
+                return;
+            }
+
+            notesList.innerHTML = notes.map(note => `
+                <div class="note-item ${note.id === currentNoteId ? 'active' : ''}" data-id="${note.id}">
+                    <div class="note-item-title">${escapeHtml(note.title)}</div>
+                    <div class="note-item-date">${formatDate(note.updatedAt)}</div>
+                    <div class="note-item-actions">
+                        <button class="delete-note-btn" data-id="${note.id}" title="Delete">×</button>
+                    </div>
+                </div>
+            `).join('');
+
+            // Add click handlers
+            notesList.querySelectorAll('.note-item').forEach(item => {
+                item.addEventListener('click', (e) => {
+                    if (!e.target.classList.contains('delete-note-btn')) {
+                        selectNote(item.dataset.id);
+                    }
+                });
             });
-        });
 
-        // Settings button
-        settingsBtn.addEventListener('click', () => {
-            tabs.forEach(t => t.classList.remove('active'));
-            document.querySelector('[data-view="settings"]').classList.add('active');
-            
-            views.forEach(v => v.classList.remove('active'));
-            document.getElementById('settingsView').classList.add('active');
-        });
+            notesList.querySelectorAll('.delete-note-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    deleteNote(btn.dataset.id);
+                });
+            });
+        }
 
-        // Minimize button
-        minimizeBtn.addEventListener('click', () => {
-            ipcRenderer.invoke('toggle-visibility');
-        });
+        function selectNote(id) {
+            currentNoteId = id;
+            const note = notes.find(n => n.id === id);
 
-        // Edit/Preview mode toggle
-        editModeBtn.addEventListener('click', () => {
-            isPreviewMode = false;
-            editModeBtn.classList.add('active');
-            previewModeBtn.classList.remove('active');
-            editor.classList.remove('hidden');
-            preview.classList.remove('active');
-        });
-
-        previewModeBtn.addEventListener('click', () => {
-            isPreviewMode = true;
-            previewModeBtn.classList.add('active');
-            editModeBtn.classList.remove('active');
-            editor.classList.add('hidden');
-            preview.classList.add('active');
-            updatePreview();
-        });
-
-        // Clear button
-        clearBtn.addEventListener('click', () => {
-            if (confirm('Clear all notes?')) {
-                editor.value = '';
+            if (note) {
+                editor.value = note.content;
                 updatePreview();
-                saveNotes();
+                noNoteSelected.style.display = 'none';
+                editor.style.display = isPreviewMode ? 'none' : 'block';
+                preview.classList.toggle('active', isPreviewMode);
+                editorToolbar.style.display = 'flex';
             }
-        });
 
-        // Update markdown preview
+            renderNotesList();
+        }
+
+        async function createNewNote() {
+            const result = await ipcRenderer.invoke('create-note', '', '');
+            if (result.success) {
+                notes.unshift(result.data);
+                renderNotesList();
+                selectNote(result.data.id);
+                editor.focus();
+            }
+        }
+
+        async function deleteNote(id) {
+            if (!confirm('Delete this note?')) return;
+
+            const result = await ipcRenderer.invoke('delete-note', id);
+            if (result.success) {
+                notes = notes.filter(n => n.id !== id);
+
+                if (currentNoteId === id) {
+                    currentNoteId = null;
+                    editor.value = '';
+                    editor.style.display = 'none';
+                    preview.classList.remove('active');
+                    editorToolbar.style.display = 'none';
+                    noNoteSelected.style.display = 'flex';
+                }
+
+                renderNotesList();
+
+                if (notes.length > 0 && !currentNoteId) {
+                    selectNote(notes[0].id);
+                }
+            }
+        }
+
+        async function saveCurrentNote() {
+            if (!currentNoteId) return;
+
+            const result = await ipcRenderer.invoke('update-note', currentNoteId, {
+                content: editor.value
+            });
+
+            if (result.success && result.data) {
+                const index = notes.findIndex(n => n.id === currentNoteId);
+                if (index !== -1) {
+                    notes[index] = result.data;
+                    renderNotesList();
+                }
+                showSaveIndicator();
+            }
+        }
+
         function updatePreview() {
             if (typeof marked !== 'undefined') {
                 preview.innerHTML = marked.parse(editor.value || '');
@@ -818,40 +770,65 @@ Supports Markdown:
             }
         }
 
-        // Auto-save notes
-        editor.addEventListener('input', () => {
-            updatePreview();
-            
-            // Debounce save
-            if (saveTimeout) clearTimeout(saveTimeout);
-            saveTimeout = setTimeout(saveNotes, 500);
+        // Event Listeners
+        newNoteBtn.addEventListener('click', createNewNote);
+
+        deleteCurrentBtn.addEventListener('click', () => {
+            if (currentNoteId) deleteNote(currentNoteId);
         });
 
-        async function saveNotes() {
-            const result = await ipcRenderer.invoke('save-notes', editor.value);
-            if (result.success) {
-                showSaveIndicator();
-            }
-        }
+        editor.addEventListener('input', () => {
+            updatePreview();
+            if (saveTimeout) clearTimeout(saveTimeout);
+            saveTimeout = setTimeout(saveCurrentNote, 500);
+        });
 
-        function showSaveIndicator() {
-            saveIndicator.classList.add('visible');
-            setTimeout(() => {
-                saveIndicator.classList.remove('visible');
-            }, 1500);
-        }
+        editModeBtn.addEventListener('click', () => {
+            isPreviewMode = false;
+            editModeBtn.classList.add('active');
+            previewModeBtn.classList.remove('active');
+            editor.style.display = 'block';
+            preview.classList.remove('active');
+        });
+
+        previewModeBtn.addEventListener('click', () => {
+            isPreviewMode = true;
+            previewModeBtn.classList.add('active');
+            editModeBtn.classList.remove('active');
+            editor.style.display = 'none';
+            preview.classList.add('active');
+            updatePreview();
+        });
+
+        settingsBtn.addEventListener('click', () => {
+            settingsPanel.classList.add('active');
+        });
+
+        closeSettingsBtn.addEventListener('click', () => {
+            settingsPanel.classList.remove('active');
+        });
+
+        minimizeBtn.addEventListener('click', () => {
+            ipcRenderer.invoke('toggle-visibility');
+        });
 
         // Settings handlers
+        function applySettings(settings) {
+            widthInput.value = settings.width || 500;
+            heightInput.value = settings.height || 450;
+            opacitySlider.value = settings.opacity || 0.95;
+            opacityValue.textContent = Math.round((settings.opacity || 0.95) * 100) + '%';
+            fontSizeSlider.value = settings.fontSize || 13;
+            fontSizeValue.textContent = (settings.fontSize || 13) + 'px';
+            editor.style.fontSize = (settings.fontSize || 13) + 'px';
+        }
+
         widthInput.addEventListener('change', async () => {
-            const width = parseInt(widthInput.value);
-            const height = parseInt(heightInput.value);
-            await ipcRenderer.invoke('set-window-size', width, height);
+            await ipcRenderer.invoke('set-window-size', parseInt(widthInput.value), parseInt(heightInput.value));
         });
 
         heightInput.addEventListener('change', async () => {
-            const width = parseInt(widthInput.value);
-            const height = parseInt(heightInput.value);
-            await ipcRenderer.invoke('set-window-size', width, height);
+            await ipcRenderer.invoke('set-window-size', parseInt(widthInput.value), parseInt(heightInput.value));
         });
 
         opacitySlider.addEventListener('input', async () => {
@@ -864,49 +841,52 @@ Supports Markdown:
             const fontSize = parseInt(fontSizeSlider.value);
             fontSizeValue.textContent = fontSize + 'px';
             editor.style.fontSize = fontSize + 'px';
-            
-            // Save setting
             currentSettings.fontSize = fontSize;
             ipcRenderer.invoke('save-settings', currentSettings);
         });
 
-        contentProtectionToggle.addEventListener('click', async () => {
-            const isActive = contentProtectionToggle.classList.toggle('active');
-            await ipcRenderer.invoke('set-content-protection', isActive);
-            
-            statusDot.classList.toggle('click-through', !isActive);
-            statusText.textContent = isActive ? 'Protected' : 'Visible';
-        });
+        // Helpers
+        function showSaveIndicator() {
+            saveIndicator.classList.add('visible');
+            setTimeout(() => saveIndicator.classList.remove('visible'), 1500);
+        }
 
-        // IPC listeners for scroll commands
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function formatDate(dateStr) {
+            const date = new Date(dateStr);
+            const now = new Date();
+            const diff = now - date;
+
+            if (diff < 60000) return 'Just now';
+            if (diff < 3600000) return Math.floor(diff / 60000) + 'm ago';
+            if (diff < 86400000) return Math.floor(diff / 3600000) + 'h ago';
+            if (diff < 604800000) return Math.floor(diff / 86400000) + 'd ago';
+
+            return date.toLocaleDateString();
+        }
+
+        // IPC listeners
         ipcRenderer.on('scroll-up', () => {
-            if (isPreviewMode) {
-                preview.scrollTop -= 50;
-            } else {
-                editor.scrollTop -= 50;
-            }
+            const target = isPreviewMode ? preview : editor;
+            target.scrollTop -= 50;
         });
 
         ipcRenderer.on('scroll-down', () => {
-            if (isPreviewMode) {
-                preview.scrollTop += 50;
-            } else {
-                editor.scrollTop += 50;
-            }
+            const target = isPreviewMode ? preview : editor;
+            target.scrollTop += 50;
         });
 
-        // Click-through mode indicator
         ipcRenderer.on('click-through-changed', (event, enabled) => {
-            if (enabled) {
-                clickThroughBanner.classList.add('visible');
-            } else {
-                clickThroughBanner.classList.remove('visible');
-            }
+            clickThroughBanner.classList.toggle('visible', enabled);
         });
 
-        // Initialize on load
+        // Init
         init();
     </script>
 </body>
 </html>
-

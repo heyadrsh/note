@@ -5,7 +5,6 @@ module.exports = {
     packagerConfig: {
         asar: true,
         name: 'Quick Notes',
-        icon: 'src/assets/icon',
     },
     rebuildConfig: {},
     makers: [
@@ -13,16 +12,6 @@ module.exports = {
             name: '@electron-forge/maker-zip',
             platforms: ['win32'],
             config: {},
-        },
-        {
-            name: '@electron-forge/maker-squirrel',
-            config: {
-                name: 'quick-notes',
-                productName: 'Quick Notes',
-                shortcutName: 'Quick Notes',
-                setupIcon: './src/assets/icon.ico',
-                noDelta: true,
-            },
         },
     ],
     plugins: [
@@ -41,4 +30,3 @@ module.exports = {
         }),
     ],
 };
-

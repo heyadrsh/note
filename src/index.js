@@ -48,7 +48,7 @@ app.on('activate', () => {
 });
 
 function setupIpcHandlers() {
-    // ============ NOTES ============
+    // ============ NOTES (Multi-note support) ============
     ipcMain.handle('get-notes', async () => {
         try {
             return { success: true, data: storage.getNotes() };
@@ -58,12 +58,41 @@ function setupIpcHandlers() {
         }
     });
 
-    ipcMain.handle('save-notes', async (event, notes) => {
+    ipcMain.handle('get-note', async (event, id) => {
         try {
-            storage.saveNotes(notes);
+            return { success: true, data: storage.getNote(id) };
+        } catch (error) {
+            console.error('Error getting note:', error);
+            return { success: false, error: error.message };
+        }
+    });
+
+    ipcMain.handle('create-note', async (event, title, content) => {
+        try {
+            const note = storage.createNote(title, content);
+            return { success: true, data: note };
+        } catch (error) {
+            console.error('Error creating note:', error);
+            return { success: false, error: error.message };
+        }
+    });
+
+    ipcMain.handle('update-note', async (event, id, updates) => {
+        try {
+            const note = storage.updateNote(id, updates);
+            return { success: true, data: note };
+        } catch (error) {
+            console.error('Error updating note:', error);
+            return { success: false, error: error.message };
+        }
+    });
+
+    ipcMain.handle('delete-note', async (event, id) => {
+        try {
+            storage.deleteNote(id);
             return { success: true };
         } catch (error) {
-            console.error('Error saving notes:', error);
+            console.error('Error deleting note:', error);
             return { success: false, error: error.message };
         }
     });
@@ -81,25 +110,16 @@ function setupIpcHandlers() {
     ipcMain.handle('save-settings', async (event, settings) => {
         try {
             storage.saveSettings(settings);
-            
-            // Apply settings immediately
+
             if (mainWindow && !mainWindow.isDestroyed()) {
-                // Update opacity
                 if (settings.opacity !== undefined) {
                     mainWindow.setOpacity(settings.opacity);
                 }
-                
-                // Update window size
                 if (settings.width && settings.height) {
                     mainWindow.setSize(settings.width, settings.height);
                 }
-                
-                // Update content protection
-                if (settings.contentProtection !== undefined) {
-                    mainWindow.setContentProtection(settings.contentProtection);
-                }
             }
-            
+
             return { success: true };
         } catch (error) {
             console.error('Error saving settings:', error);
@@ -156,20 +176,6 @@ function setupIpcHandlers() {
         }
     });
 
-    ipcMain.handle('set-content-protection', async (event, enabled) => {
-        try {
-            if (mainWindow && !mainWindow.isDestroyed()) {
-                mainWindow.setContentProtection(enabled);
-                storage.updateSetting('contentProtection', enabled);
-                return { success: true };
-            }
-            return { success: false, error: 'Window not available' };
-        } catch (error) {
-            console.error('Error setting content protection:', error);
-            return { success: false, error: error.message };
-        }
-    });
-
     ipcMain.handle('quit-app', async () => {
         app.quit();
     });
@@ -182,4 +188,3 @@ function setupIpcHandlers() {
         }
     });
 }
-

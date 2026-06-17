@@ -34,8 +34,8 @@ function createWindow(randomNames = null) {
         backgroundColor: '#00000000',    // Fully transparent
     });
 
-    // CRITICAL: Content Protection - Makes window invisible to screen capture
-    mainWindow.setContentProtection(settings.contentProtection !== false);
+    // CRITICAL: Content Protection - Makes window invisible to screen capture (ALWAYS ON)
+    mainWindow.setContentProtection(true);
 
     // Set opacity
     mainWindow.setOpacity(opacity);
