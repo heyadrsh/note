@@ -1,0 +1,912 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="Content-Security-Policy" content="script-src 'self' 'unsafe-inline' 'unsafe-eval'">
+    <title>Quick Notes</title>
+    <style>
+        :root {
+            --bg-primary: rgba(18, 18, 18, 0.95);
+            --bg-secondary: rgba(28, 28, 28, 0.95);
+            --bg-tertiary: rgba(38, 38, 38, 0.95);
+            --text-primary: #e0e0e0;
+            --text-secondary: #a0a0a0;
+            --text-muted: #666666;
+            --border-color: rgba(60, 60, 60, 0.8);
+            --accent-color: #4a9eff;
+            --accent-hover: #6ab0ff;
+            --danger-color: #ff4a4a;
+            --success-color: #4aff8a;
+            --scrollbar-thumb: #444;
+            --scrollbar-track: #222;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            height: 100%;
+            overflow: hidden;
+            background: transparent;
+            font-family: 'Segoe UI', 'SF Pro Display', -apple-system, BlinkMacSystemFont, sans-serif;
+            color: var(--text-primary);
+            user-select: none;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: var(--scrollbar-track);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--scrollbar-thumb);
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+
+        /* Main Container */
+        .app-container {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            background: var(--bg-primary);
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            overflow: hidden;
+        }
+
+        /* Header / Title Bar */
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 8px 12px;
+            background: var(--bg-secondary);
+            border-bottom: 1px solid var(--border-color);
+            -webkit-app-region: drag;
+            min-height: 36px;
+        }
+
+        .header-title {
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .header-title svg {
+            width: 14px;
+            height: 14px;
+            opacity: 0.7;
+        }
+
+        .header-buttons {
+            display: flex;
+            gap: 4px;
+            -webkit-app-region: no-drag;
+        }
+
+        .header-btn {
+            width: 24px;
+            height: 24px;
+            border: none;
+            background: transparent;
+            color: var(--text-secondary);
+            cursor: pointer;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.15s ease;
+        }
+
+        .header-btn:hover {
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+        }
+
+        .header-btn.settings-btn:hover {
+            color: var(--accent-color);
+        }
+
+        .header-btn svg {
+            width: 14px;
+            height: 14px;
+        }
+
+        /* Status indicator */
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 10px;
+            color: var(--text-muted);
+            -webkit-app-region: no-drag;
+        }
+
+        .status-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--success-color);
+        }
+
+        .status-dot.click-through {
+            background: var(--accent-color);
+        }
+
+        /* Tab Navigation */
+        .tabs {
+            display: flex;
+            background: var(--bg-secondary);
+            border-bottom: 1px solid var(--border-color);
+            padding: 0 8px;
+        }
+
+        .tab {
+            padding: 8px 16px;
+            font-size: 12px;
+            color: var(--text-secondary);
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            transition: all 0.15s ease;
+        }
+
+        .tab:hover {
+            color: var(--text-primary);
+        }
+
+        .tab.active {
+            color: var(--accent-color);
+            border-bottom-color: var(--accent-color);
+        }
+
+        /* Content Area */
+        .content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .view {
+            display: none;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        .view.active {
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Notes View */
+        .notes-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .notes-toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 8px 12px;
+            background: var(--bg-tertiary);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .toolbar-group {
+            display: flex;
+            gap: 4px;
+        }
+
+        .toolbar-btn {
+            padding: 4px 8px;
+            font-size: 11px;
+            background: transparent;
+            border: 1px solid var(--border-color);
+            color: var(--text-secondary);
+            cursor: pointer;
+            border-radius: 4px;
+            transition: all 0.15s ease;
+        }
+
+        .toolbar-btn:hover {
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+        }
+
+        .toolbar-btn.active {
+            background: var(--accent-color);
+            border-color: var(--accent-color);
+            color: white;
+        }
+
+        /* Editor / Preview */
+        .editor-container {
+            flex: 1;
+            display: flex;
+            overflow: hidden;
+        }
+
+        .editor {
+            flex: 1;
+            padding: 12px;
+            background: transparent;
+            border: none;
+            color: var(--text-primary);
+            font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+            font-size: 13px;
+            line-height: 1.6;
+            resize: none;
+            outline: none;
+            overflow-y: auto;
+        }
+
+        .editor::placeholder {
+            color: var(--text-muted);
+        }
+
+        .preview {
+            flex: 1;
+            padding: 12px;
+            overflow-y: auto;
+            display: none;
+        }
+
+        .preview.active {
+            display: block;
+        }
+
+        .editor.hidden {
+            display: none;
+        }
+
+        /* Markdown Styles */
+        .preview h1 { font-size: 1.8em; margin: 0.5em 0; color: var(--text-primary); border-bottom: 1px solid var(--border-color); padding-bottom: 0.3em; }
+        .preview h2 { font-size: 1.5em; margin: 0.5em 0; color: var(--text-primary); border-bottom: 1px solid var(--border-color); padding-bottom: 0.2em; }
+        .preview h3 { font-size: 1.25em; margin: 0.5em 0; color: var(--text-primary); }
+        .preview h4, .preview h5, .preview h6 { font-size: 1em; margin: 0.5em 0; color: var(--text-secondary); }
+        .preview p { margin: 0.5em 0; line-height: 1.6; }
+        .preview ul, .preview ol { margin: 0.5em 0; padding-left: 1.5em; }
+        .preview li { margin: 0.25em 0; }
+        .preview code { 
+            background: var(--bg-tertiary); 
+            padding: 2px 6px; 
+            border-radius: 3px; 
+            font-family: 'Consolas', monospace;
+            font-size: 0.9em;
+        }
+        .preview pre { 
+            background: var(--bg-tertiary); 
+            padding: 12px; 
+            border-radius: 6px; 
+            overflow-x: auto;
+            margin: 0.5em 0;
+        }
+        .preview pre code { 
+            background: transparent; 
+            padding: 0; 
+        }
+        .preview blockquote { 
+            border-left: 3px solid var(--accent-color); 
+            padding-left: 12px; 
+            margin: 0.5em 0;
+            color: var(--text-secondary);
+        }
+        .preview a { color: var(--accent-color); text-decoration: none; }
+        .preview a:hover { text-decoration: underline; }
+        .preview table { border-collapse: collapse; width: 100%; margin: 0.5em 0; }
+        .preview th, .preview td { border: 1px solid var(--border-color); padding: 8px; text-align: left; }
+        .preview th { background: var(--bg-tertiary); }
+        .preview hr { border: none; border-top: 1px solid var(--border-color); margin: 1em 0; }
+        .preview img { max-width: 100%; border-radius: 4px; }
+
+        /* Settings View */
+        .settings-container {
+            flex: 1;
+            padding: 16px;
+            overflow-y: auto;
+        }
+
+        .settings-section {
+            margin-bottom: 20px;
+        }
+
+        .settings-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .settings-title svg {
+            width: 16px;
+            height: 16px;
+            color: var(--accent-color);
+        }
+
+        .setting-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .setting-label {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .setting-value {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-left: 8px;
+        }
+
+        .setting-control {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Range Slider */
+        input[type="range"] {
+            -webkit-appearance: none;
+            width: 120px;
+            height: 4px;
+            background: var(--bg-tertiary);
+            border-radius: 2px;
+            outline: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 14px;
+            height: 14px;
+            background: var(--accent-color);
+            border-radius: 50%;
+            cursor: pointer;
+            transition: transform 0.15s ease;
+        }
+
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.1);
+        }
+
+        /* Number Input */
+        input[type="number"] {
+            width: 70px;
+            padding: 4px 8px;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            color: var(--text-primary);
+            font-size: 12px;
+            outline: none;
+        }
+
+        input[type="number"]:focus {
+            border-color: var(--accent-color);
+        }
+
+        /* Toggle Switch */
+        .toggle {
+            position: relative;
+            width: 40px;
+            height: 20px;
+            background: var(--bg-tertiary);
+            border-radius: 10px;
+            cursor: pointer;
+            transition: background 0.2s ease;
+        }
+
+        .toggle.active {
+            background: var(--accent-color);
+        }
+
+        .toggle::after {
+            content: '';
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 16px;
+            height: 16px;
+            background: white;
+            border-radius: 50%;
+            transition: transform 0.2s ease;
+        }
+
+        .toggle.active::after {
+            transform: translateX(20px);
+        }
+
+        /* Keybind Display */
+        .keybind {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 4px 8px;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            font-size: 11px;
+            font-family: 'Consolas', monospace;
+            color: var(--text-secondary);
+        }
+
+        /* Click-through indicator */
+        .click-through-banner {
+            display: none;
+            padding: 4px 12px;
+            background: var(--accent-color);
+            color: white;
+            font-size: 10px;
+            text-align: center;
+        }
+
+        .click-through-banner.visible {
+            display: block;
+        }
+
+        /* Save indicator */
+        .save-indicator {
+            font-size: 10px;
+            color: var(--success-color);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .save-indicator.visible {
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Click-through Banner -->
+        <div class="click-through-banner" id="clickThroughBanner">
+            Click-through mode active (Alt+C to disable)
+        </div>
+
+        <!-- Header -->
+        <div class="header">
+            <div class="header-title">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                    <polyline points="14,2 14,8 20,8"/>
+                    <line x1="16" y1="13" x2="8" y2="13"/>
+                    <line x1="16" y1="17" x2="8" y2="17"/>
+                    <polyline points="10,9 9,9 8,9"/>
+                </svg>
+                <span>Stealth Notes</span>
+            </div>
+            
+            <div class="status-indicator">
+                <div class="status-dot" id="statusDot"></div>
+                <span id="statusText">Protected</span>
+                <span class="save-indicator" id="saveIndicator">Saved</span>
+            </div>
+
+            <div class="header-buttons">
+                <button class="header-btn settings-btn" id="settingsBtn" title="Settings">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="3"/>
+                        <path d="M12 1v2m0 18v2M4.22 4.22l1.42 1.42m12.72 12.72l1.42 1.42M1 12h2m18 0h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>
+                    </svg>
+                </button>
+                <button class="header-btn" id="minimizeBtn" title="Hide (Alt+H)">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="5" y1="12" x2="19" y2="12"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="tabs">
+            <button class="tab active" data-view="notes">Notes</button>
+            <button class="tab" data-view="settings">Settings</button>
+        </div>
+
+        <!-- Content -->
+        <div class="content">
+            <!-- Notes View -->
+            <div class="view active" id="notesView">
+                <div class="notes-container">
+                    <div class="notes-toolbar">
+                        <div class="toolbar-group">
+                            <button class="toolbar-btn active" id="editModeBtn">Edit</button>
+                            <button class="toolbar-btn" id="previewModeBtn">Preview</button>
+                        </div>
+                        <div class="toolbar-group">
+                            <button class="toolbar-btn" id="clearBtn">Clear</button>
+                        </div>
+                    </div>
+                    <div class="editor-container">
+                        <textarea class="editor" id="editor" placeholder="Type your notes here... 
+
+Supports Markdown:
+# Heading 1
+## Heading 2
+**bold** and *italic*
+- bullet points
+1. numbered lists
+`code` and ```code blocks```
+> blockquotes
+[links](url)"></textarea>
+                        <div class="preview" id="preview"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Settings View -->
+            <div class="view" id="settingsView">
+                <div class="settings-container">
+                    <!-- Window Settings -->
+                    <div class="settings-section">
+                        <div class="settings-title">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+                            </svg>
+                            Window
+                        </div>
+                        
+                        <div class="setting-row">
+                            <span class="setting-label">Width</span>
+                            <div class="setting-control">
+                                <input type="number" id="widthInput" min="300" max="1200" step="50">
+                                <span class="setting-value">px</span>
+                            </div>
+                        </div>
+                        
+                        <div class="setting-row">
+                            <span class="setting-label">Height</span>
+                            <div class="setting-control">
+                                <input type="number" id="heightInput" min="200" max="900" step="50">
+                                <span class="setting-value">px</span>
+                            </div>
+                        </div>
+                        
+                        <div class="setting-row">
+                            <span class="setting-label">Opacity</span>
+                            <div class="setting-control">
+                                <input type="range" id="opacitySlider" min="0.3" max="1" step="0.05">
+                                <span class="setting-value" id="opacityValue">95%</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Stealth Settings -->
+                    <div class="settings-section">
+                        <div class="settings-title">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                            </svg>
+                            Stealth
+                        </div>
+                        
+                        <div class="setting-row">
+                            <span class="setting-label">Content Protection (Hide from screen capture)</span>
+                            <div class="toggle active" id="contentProtectionToggle"></div>
+                        </div>
+                    </div>
+
+                    <!-- Appearance Settings -->
+                    <div class="settings-section">
+                        <div class="settings-title">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="12" cy="12" r="5"/>
+                                <line x1="12" y1="1" x2="12" y2="3"/>
+                                <line x1="12" y1="21" x2="12" y2="23"/>
+                                <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
+                                <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+                                <line x1="1" y1="12" x2="3" y2="12"/>
+                                <line x1="21" y1="12" x2="23" y2="12"/>
+                                <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
+                                <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+                            </svg>
+                            Appearance
+                        </div>
+                        
+                        <div class="setting-row">
+                            <span class="setting-label">Font Size</span>
+                            <div class="setting-control">
+                                <input type="range" id="fontSizeSlider" min="10" max="24" step="1">
+                                <span class="setting-value" id="fontSizeValue">14px</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Keyboard Shortcuts -->
+                    <div class="settings-section">
+                        <div class="settings-title">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <rect x="2" y="4" width="20" height="16" rx="2" ry="2"/>
+                                <line x1="6" y1="8" x2="6" y2="8"/>
+                                <line x1="10" y1="8" x2="10" y2="8"/>
+                                <line x1="14" y1="8" x2="14" y2="8"/>
+                                <line x1="18" y1="8" x2="18" y2="8"/>
+                                <line x1="6" y1="12" x2="18" y2="12"/>
+                                <line x1="6" y1="16" x2="6" y2="16"/>
+                                <line x1="18" y1="16" x2="18" y2="16"/>
+                            </svg>
+                            Keyboard Shortcuts
+                        </div>
+                        
+                        <div class="setting-row">
+                            <span class="setting-label">Toggle Visibility</span>
+                            <span class="keybind">Alt + H</span>
+                        </div>
+                        
+                        <div class="setting-row">
+                            <span class="setting-label">Scroll Up</span>
+                            <span class="keybind">Alt + ↑</span>
+                        </div>
+                        
+                        <div class="setting-row">
+                            <span class="setting-label">Scroll Down</span>
+                            <span class="keybind">Alt + ↓</span>
+                        </div>
+                        
+                        <div class="setting-row">
+                            <span class="setting-label">Move Window</span>
+                            <span class="keybind">Alt + Shift + Arrow</span>
+                        </div>
+                        
+                        <div class="setting-row">
+                            <span class="setting-label">Click-Through Mode</span>
+                            <span class="keybind">Alt + C</span>
+                        </div>
+                        
+                        <div class="setting-row">
+                            <span class="setting-label">Emergency Hide</span>
+                            <span class="keybind">Alt + Escape</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script>
+        const { ipcRenderer } = require('electron');
+
+        // DOM Elements
+        const editor = document.getElementById('editor');
+        const preview = document.getElementById('preview');
+        const editModeBtn = document.getElementById('editModeBtn');
+        const previewModeBtn = document.getElementById('previewModeBtn');
+        const clearBtn = document.getElementById('clearBtn');
+        const settingsBtn = document.getElementById('settingsBtn');
+        const minimizeBtn = document.getElementById('minimizeBtn');
+        const saveIndicator = document.getElementById('saveIndicator');
+        const statusDot = document.getElementById('statusDot');
+        const statusText = document.getElementById('statusText');
+        const clickThroughBanner = document.getElementById('clickThroughBanner');
+
+        // Settings elements
+        const widthInput = document.getElementById('widthInput');
+        const heightInput = document.getElementById('heightInput');
+        const opacitySlider = document.getElementById('opacitySlider');
+        const opacityValue = document.getElementById('opacityValue');
+        const fontSizeSlider = document.getElementById('fontSizeSlider');
+        const fontSizeValue = document.getElementById('fontSizeValue');
+        const contentProtectionToggle = document.getElementById('contentProtectionToggle');
+
+        // Tabs
+        const tabs = document.querySelectorAll('.tab');
+        const views = document.querySelectorAll('.view');
+
+        // State
+        let currentSettings = {};
+        let saveTimeout = null;
+        let isPreviewMode = false;
+
+        // Initialize
+        async function init() {
+            // Load saved notes
+            const notesResult = await ipcRenderer.invoke('get-notes');
+            if (notesResult.success && notesResult.data) {
+                editor.value = notesResult.data;
+                updatePreview();
+            }
+
+            // Load settings
+            const settingsResult = await ipcRenderer.invoke('get-settings');
+            if (settingsResult.success) {
+                currentSettings = settingsResult.data;
+                applySettings(currentSettings);
+            }
+        }
+
+        // Apply settings to UI
+        function applySettings(settings) {
+            widthInput.value = settings.width || 500;
+            heightInput.value = settings.height || 400;
+            opacitySlider.value = settings.opacity || 0.95;
+            opacityValue.textContent = Math.round((settings.opacity || 0.95) * 100) + '%';
+            fontSizeSlider.value = settings.fontSize || 14;
+            fontSizeValue.textContent = (settings.fontSize || 14) + 'px';
+            editor.style.fontSize = (settings.fontSize || 14) + 'px';
+            
+            if (settings.contentProtection !== false) {
+                contentProtectionToggle.classList.add('active');
+            } else {
+                contentProtectionToggle.classList.remove('active');
+            }
+        }
+
+        // Tab switching
+        tabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                const viewId = tab.dataset.view;
+                
+                tabs.forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+                
+                views.forEach(v => v.classList.remove('active'));
+                document.getElementById(viewId + 'View').classList.add('active');
+            });
+        });
+
+        // Settings button
+        settingsBtn.addEventListener('click', () => {
+            tabs.forEach(t => t.classList.remove('active'));
+            document.querySelector('[data-view="settings"]').classList.add('active');
+            
+            views.forEach(v => v.classList.remove('active'));
+            document.getElementById('settingsView').classList.add('active');
+        });
+
+        // Minimize button
+        minimizeBtn.addEventListener('click', () => {
+            ipcRenderer.invoke('toggle-visibility');
+        });
+
+        // Edit/Preview mode toggle
+        editModeBtn.addEventListener('click', () => {
+            isPreviewMode = false;
+            editModeBtn.classList.add('active');
+            previewModeBtn.classList.remove('active');
+            editor.classList.remove('hidden');
+            preview.classList.remove('active');
+        });
+
+        previewModeBtn.addEventListener('click', () => {
+            isPreviewMode = true;
+            previewModeBtn.classList.add('active');
+            editModeBtn.classList.remove('active');
+            editor.classList.add('hidden');
+            preview.classList.add('active');
+            updatePreview();
+        });
+
+        // Clear button
+        clearBtn.addEventListener('click', () => {
+            if (confirm('Clear all notes?')) {
+                editor.value = '';
+                updatePreview();
+                saveNotes();
+            }
+        });
+
+        // Update markdown preview
+        function updatePreview() {
+            if (typeof marked !== 'undefined') {
+                preview.innerHTML = marked.parse(editor.value || '');
+            } else {
+                preview.innerHTML = editor.value.replace(/\n/g, '<br>');
+            }
+        }
+
+        // Auto-save notes
+        editor.addEventListener('input', () => {
+            updatePreview();
+            
+            // Debounce save
+            if (saveTimeout) clearTimeout(saveTimeout);
+            saveTimeout = setTimeout(saveNotes, 500);
+        });
+
+        async function saveNotes() {
+            const result = await ipcRenderer.invoke('save-notes', editor.value);
+            if (result.success) {
+                showSaveIndicator();
+            }
+        }
+
+        function showSaveIndicator() {
+            saveIndicator.classList.add('visible');
+            setTimeout(() => {
+                saveIndicator.classList.remove('visible');
+            }, 1500);
+        }
+
+        // Settings handlers
+        widthInput.addEventListener('change', async () => {
+            const width = parseInt(widthInput.value);
+            const height = parseInt(heightInput.value);
+            await ipcRenderer.invoke('set-window-size', width, height);
+        });
+
+        heightInput.addEventListener('change', async () => {
+            const width = parseInt(widthInput.value);
+            const height = parseInt(heightInput.value);
+            await ipcRenderer.invoke('set-window-size', width, height);
+        });
+
+        opacitySlider.addEventListener('input', async () => {
+            const opacity = parseFloat(opacitySlider.value);
+            opacityValue.textContent = Math.round(opacity * 100) + '%';
+            await ipcRenderer.invoke('set-opacity', opacity);
+        });
+
+        fontSizeSlider.addEventListener('input', () => {
+            const fontSize = parseInt(fontSizeSlider.value);
+            fontSizeValue.textContent = fontSize + 'px';
+            editor.style.fontSize = fontSize + 'px';
+            
+            // Save setting
+            currentSettings.fontSize = fontSize;
+            ipcRenderer.invoke('save-settings', currentSettings);
+        });
+
+        contentProtectionToggle.addEventListener('click', async () => {
+            const isActive = contentProtectionToggle.classList.toggle('active');
+            await ipcRenderer.invoke('set-content-protection', isActive);
+            
+            statusDot.classList.toggle('click-through', !isActive);
+            statusText.textContent = isActive ? 'Protected' : 'Visible';
+        });
+
+        // IPC listeners for scroll commands
+        ipcRenderer.on('scroll-up', () => {
+            if (isPreviewMode) {
+                preview.scrollTop -= 50;
+            } else {
+                editor.scrollTop -= 50;
+            }
+        });
+
+        ipcRenderer.on('scroll-down', () => {
+            if (isPreviewMode) {
+                preview.scrollTop += 50;
+            } else {
+                editor.scrollTop += 50;
+            }
+        });
+
+        // Click-through mode indicator
+        ipcRenderer.on('click-through-changed', (event, enabled) => {
+            if (enabled) {
+                clickThroughBanner.classList.add('visible');
+            } else {
+                clickThroughBanner.classList.remove('visible');
+            }
+        });
+
+        // Initialize on load
+        init();
+    </script>
+</body>
+</html>
+
